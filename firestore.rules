@@ -1,0 +1,11 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // All reads and writes go strictly through the Farm2Price Express backend (Firebase Admin SDK)
+    // so admin credentials, cookies, and contact messages are never directly exposed.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

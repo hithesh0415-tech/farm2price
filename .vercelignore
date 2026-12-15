@@ -1,0 +1,9 @@
+node_modules
+.env
+data
+functions
+.firebase
+serviceAccountKey.json
+firebase-debug.log
+firebase-debug.*.log
+Karnataka Crop Price Compass _ Lovable.html

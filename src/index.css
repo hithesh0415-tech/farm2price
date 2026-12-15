@@ -1,0 +1,29 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --f2p-dark-green: #12372a;
+    --f2p-natural-green: #2e7d32;
+    --f2p-leaf-green: #436850;
+    --f2p-cream: #faf8f2;
+    --f2p-gold: #f4c430;
+  }
+
+  body {
+    font-family: 'Plus Jakarta Sans', 'Noto Sans Kannada', system-ui, -apple-system, sans-serif;
+    background-color: #faf8f2;
+    color: #16291c;
+  }
+
+  html[lang='kn'] body {
+    font-family: 'Noto Sans Kannada', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  }
+}
+
+.f2p-card-hover {
+  transition: transform 220ms ease, box-shadow 220ms ease;
+}
+
+.f2p-card-hover:hover {
+  transform: translateY(-4px);
+}

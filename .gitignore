@@ -1,0 +1,13 @@
+node_modules
+dist
+.env
+data/*.db
+data/*.db-wal
+data/*.db-shm
+functions/node_modules
+functions/dist
+.firebase
+firebase-debug.log
+firebase-debug.*.log
+serviceAccountKey.json
+Karnataka Crop Price Compass _ Lovable.html

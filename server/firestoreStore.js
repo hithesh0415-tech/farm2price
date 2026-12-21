@@ -525,6 +525,19 @@ export function createFirestoreStore(firestore) {
         updated_at: now,
       };
 
+      const updated = { id: targetDocId, ...updatedData };
+      const historyPayload = {
+        market_price_id: targetDocId,
+        crop_id: normalized.crop_id,
+        market_id: normalized.market_id,
+        price_date: normalized.price_date,
+        action: 'UPDATE',
+        previous_value: JSON.stringify(existing),
+        new_value: JSON.stringify(updated),
+        admin_email: admin.email,
+        created_at: now,
+      };
+
       if (targetDocId !== docId) {
         const conflict = await firestore.collection('market_prices').doc(targetDocId).get();
         if (conflict.exists) {
@@ -535,24 +548,17 @@ export function createFirestoreStore(firestore) {
             },
           };
         }
-        await firestore.collection('market_prices').doc(targetDocId).set(updatedData);
-        await docRef.delete();
+        const batch = firestore.batch();
+        batch.set(firestore.collection('market_prices').doc(targetDocId), updatedData);
+        batch.delete(docRef);
+        batch.set(firestore.collection('price_update_history').doc(), historyPayload);
+        await batch.commit();
       } else {
-        await docRef.set(updatedData);
+        const batch = firestore.batch();
+        batch.set(docRef, updatedData);
+        batch.set(firestore.collection('price_update_history').doc(), historyPayload);
+        await batch.commit();
       }
-
-      const updated = { id: targetDocId, ...updatedData };
-      await firestore.collection('price_update_history').add({
-        market_price_id: targetDocId,
-        crop_id: normalized.crop_id,
-        market_id: normalized.market_id,
-        price_date: normalized.price_date,
-        action: 'UPDATE',
-        previous_value: JSON.stringify(existing),
-        new_value: JSON.stringify(updated),
-        admin_email: admin.email,
-        created_at: now,
-      });
       return { status: 200, body: { ok: true, price: updated } };
     },
 

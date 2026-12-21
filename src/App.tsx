@@ -20,7 +20,8 @@ function AppShell() {
   const location = useLocation();
 
   if (!isEmbedded && viewMode === 'mobile') {
-    const iframeSrc = `${location.pathname}${location.search}`;
+    const basePrefix = import.meta.env.BASE_URL.replace(/\/+$/, '');
+    const iframeSrc = `${basePrefix}${location.pathname}${location.search}` || '/';
     return (
       <div className="min-h-screen bg-[#12372A] flex flex-col items-center justify-start py-4 px-3 sm:py-6">
         <div className="mb-4 flex flex-wrap items-center justify-center gap-3 rounded-2xl bg-white/10 border border-white/15 px-4 py-2 text-white backdrop-blur-xs">
@@ -82,7 +83,7 @@ export function App() {
     <LanguageProvider>
       <AuthProvider>
         <ViewModeProvider>
-          <BrowserRouter>
+          <BrowserRouter basename={import.meta.env.BASE_URL}>
             <AppShell />
           </BrowserRouter>
         </ViewModeProvider>

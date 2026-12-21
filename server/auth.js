@@ -4,8 +4,15 @@ import crypto from 'node:crypto';
 export const ADMIN_COOKIE_NAME = '__session';
 const SESSION_TTL_MS = 12 * 60 * 60 * 1000; // 12 hours
 
+let warnedMissingSecret = false;
+
 function getSecret() {
-  return process.env.SESSION_SECRET || 'farm2price-ephemeral-dev-secret-change-in-env';
+  if (process.env.SESSION_SECRET) return process.env.SESSION_SECRET;
+  if (!warnedMissingSecret && process.env.NODE_ENV === 'production') {
+    warnedMissingSecret = true;
+    console.warn('WARNING: SESSION_SECRET is not set in production. Configure a strong random SESSION_SECRET.');
+  }
+  return 'farm2price-ephemeral-dev-secret-change-in-env';
 }
 
 export function isHttpsRequest(req) {

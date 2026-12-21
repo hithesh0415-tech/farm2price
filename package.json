@@ -4,10 +4,16 @@
   "version": "1.0.0",
   "type": "module",
   "description": "Farm2Price - Karnataka Agricultural Market Price Platform",
+  "engines": {
+    "node": ">=22.5.0"
+  },
   "scripts": {
     "dev": "concurrently \"node server/index.js\" \"vite\"",
     "server": "node server/index.js",
     "build": "vite build",
+    "build:pages": "vite build --base=/farm2price/",
+    "build:functions": "npm --prefix functions run build",
+    "typecheck": "tsc --noEmit",
     "preview": "vite preview",
     "start": "node server/index.js"
   },

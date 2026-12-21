@@ -34,6 +34,11 @@ export function PriceComparisonPage() {
   const [error, setError] = useState('');
 
   useEffect(() => {
+    setSelectedCrop(searchParams.get('crop') || 'tomato');
+    setSelectedDate(searchParams.get('date') || '');
+  }, [searchParams]);
+
+  useEffect(() => {
     api.getCatalog().then(setCatalog).catch(() => {});
   }, []);
 
@@ -67,26 +72,34 @@ export function PriceComparisonPage() {
 
   const summary = useMemo(() => {
     if (reportingMarkets.length < 2) return null;
-    const sorted = [...reportingMarkets].sort(
-      (a, b) => (a.record?.modal_price || 0) - (b.record?.modal_price || 0)
-    );
+    const sorted = [...reportingMarkets].sort((a, b) => {
+      const aQ = getDualUnitPrices(a.record!.modal_price, a.record!.unit).perQuintal;
+      const bQ = getDualUnitPrices(b.record!.modal_price, b.record!.unit).perQuintal;
+      return aQ - bQ;
+    });
     const lowest = sorted[0];
     const highest = sorted[sorted.length - 1];
+    const lowestQuintal = getDualUnitPrices(lowest.record!.modal_price, lowest.record!.unit).perQuintal;
+    const highestQuintal = getDualUnitPrices(highest.record!.modal_price, highest.record!.unit).perQuintal;
     return {
       lowest,
       highest,
-      spread: (highest.record?.modal_price || 0) - (lowest.record?.modal_price || 0),
-      unit: highest.record?.unit || '',
+      spreadQuintal: Math.round((highestQuintal - lowestQuintal) * 100) / 100,
     };
   }, [reportingMarkets]);
 
   const barChartData = useMemo(() => {
-    return reportingMarkets.map((m) => ({
-      name: pickName(m.district_name_en, m.district_name_kn),
-      min: m.record?.min_price ?? 0,
-      modal: m.record?.modal_price ?? 0,
-      max: m.record?.max_price ?? 0,
-    }));
+    return reportingMarkets.map((m) => {
+      const minD = getDualUnitPrices(m.record!.min_price, m.record!.unit);
+      const modalD = getDualUnitPrices(m.record!.modal_price, m.record!.unit);
+      const maxD = getDualUnitPrices(m.record!.max_price, m.record!.unit);
+      return {
+        name: pickName(m.district_name_en, m.district_name_kn),
+        min: minD.perQuintal,
+        modal: modalD.perQuintal,
+        max: maxD.perQuintal,
+      };
+    });
   }, [reportingMarkets, pickName]);
 
   return (
@@ -256,10 +269,10 @@ export function PriceComparisonPage() {
                     <span>{t('priceSpread')}</span>
                   </div>
                   <div className="mt-2 text-2xl font-extrabold">
-                    {formatQuintal(getDualUnitPrices(summary.spread, summary.unit as '₹/Kg' | '₹/Quintal').perQuintal)}
+                    {formatQuintal(getDualUnitPrices(summary.spreadQuintal, '₹/Quintal').perQuintal)}
                   </div>
                   <div className="text-xs font-semibold text-[#C7DACD]">
-                    {formatKg(getDualUnitPrices(summary.spread, summary.unit as '₹/Kg' | '₹/Quintal').perKg)}
+                    {formatKg(getDualUnitPrices(summary.spreadQuintal, '₹/Quintal').perKg)}
                   </div>
                   <div className="mt-1.5 text-sm text-[#C7DACD]">
                     {t('marketsReporting')}: {reportingMarkets.length} / 5
@@ -282,9 +295,7 @@ export function PriceComparisonPage() {
                       <YAxis tick={{ fontSize: 12, fill: '#436850' }} />
                       <Tooltip
                         formatter={(val: number) => {
-                          const unit = (data.comparison.find((c) => c.record)?.record?.unit ||
-                            data.crop.default_unit) as '₹/Kg' | '₹/Quintal';
-                          const d = getDualUnitPrices(val, unit);
+                          const d = getDualUnitPrices(val, '₹/Quintal');
                           return `${formatQuintal(d.perQuintal)} (${formatKg(d.perKg)})`;
                         }}
                       />

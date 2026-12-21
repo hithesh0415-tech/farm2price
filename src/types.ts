@@ -93,7 +93,7 @@ export interface ComparisonMarketRow {
   district_name_en: string;
   district_name_kn: string;
   record: {
-    id: number;
+    id: number | string;
     min_price: number;
     max_price: number;
     modal_price: number;
@@ -105,7 +105,7 @@ export interface ComparisonMarketRow {
 }
 
 export interface ComparisonHistoryRow {
-  id: number;
+  id: number | string;
   market_id: number;
   market_name_en: string;
   market_name_kn: string;

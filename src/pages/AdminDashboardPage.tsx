@@ -19,7 +19,7 @@ import {
   UploadCloud,
   X,
 } from 'lucide-react';
-import { api } from '../lib/api';
+import { api, apiUrl } from '../lib/api';
 import {
   formatDateDisplay,
   formatDateTimeDisplay,
@@ -267,6 +267,33 @@ export function AdminDashboardPage() {
     }
   };
 
+  const handleDownloadTemplate = async () => {
+    setBanner(null);
+    try {
+      const res = await fetch(apiUrl('/api/admin/template.csv'), {
+        credentials: 'include',
+      });
+      if (!res.ok) {
+        const errBody = await res.json().catch(() => ({}));
+        throw new Error(errBody.error || `Failed to download template (status ${res.status})`);
+      }
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'farm2price_upload_template.csv';
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+    } catch (err) {
+      setBanner({
+        type: 'error',
+        text: err instanceof Error ? err.message : t('errorGeneric'),
+      });
+    }
+  };
+
   const handleFileChange = async (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -334,6 +361,8 @@ export function AdminDashboardPage() {
         type: 'error',
         text: err instanceof Error ? err.message : 'Unable to parse uploaded file.',
       });
+    } finally {
+      e.target.value = '';
     }
   };
 
@@ -759,14 +788,14 @@ export function AdminDashboardPage() {
                   </p>
                 </div>
 
-                <a
-                  href="/api/admin/template.csv"
-                  download="farm2price_upload_template.csv"
-                  className="inline-flex items-center gap-2 rounded-xl bg-[#12372A] hover:bg-[#1E4D3B] px-4 py-2.5 text-xs sm:text-sm font-bold text-white transition"
+                <button
+                  type="button"
+                  onClick={() => void handleDownloadTemplate()}
+                  className="inline-flex items-center gap-2 rounded-xl bg-[#12372A] hover:bg-[#1E4D3B] px-4 py-2.5 text-xs sm:text-sm font-bold text-white transition cursor-pointer"
                 >
                   <Download className="h-4 w-4 text-[#F4C430]" />
                   <span>{t('downloadCsvTemplate')}</span>
-                </a>
+                </button>
               </div>
 
               <div className="mt-6">

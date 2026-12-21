@@ -24,27 +24,29 @@ export function HomePage() {
     navigate(`/prices${params.toString() ? `?${params.toString()}` : ''}`);
   };
 
+  const baseUrl = import.meta.env.BASE_URL;
+
   const categoryCards = [
     {
       slug: 'vegetables' as const,
       title: t('navVegetables'),
       desc: t('vegetablesDesc'),
       count: 10,
-      image: '/images/cat-vegetables.jpg',
+      image: `${baseUrl}images/cat-vegetables.jpg`,
     },
     {
       slug: 'fruits' as const,
       title: t('navFruits'),
       desc: t('fruitsDesc'),
       count: 8,
-      image: '/images/cat-fruits.jpg',
+      image: `${baseUrl}images/cat-fruits.jpg`,
     },
     {
       slug: 'grains' as const,
       title: t('navGrains'),
       desc: t('grainsDesc'),
       count: 8,
-      image: '/images/cat-grains.jpg',
+      image: `${baseUrl}images/cat-grains.jpg`,
     },
   ];
 
@@ -61,7 +63,7 @@ export function HomePage() {
       {/* Full-Width Hero Section */}
       <section className="relative overflow-hidden min-h-[540px] sm:min-h-[600px] flex items-center">
         <img
-          src="/images/hero-farm.jpg"
+          src={`${baseUrl}images/hero-farm.jpg`}
           alt="Green farming fields, rolling hills, palm trees, and farmer carrying harvested crops in Karnataka"
           className="absolute inset-0 h-full w-full object-cover object-center"
         />

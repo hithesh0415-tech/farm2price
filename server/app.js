@@ -14,7 +14,25 @@ export function createExpressApp(store) {
   const app = express();
   app.set('trust proxy', 1);
 
-  app.use(cors({ origin: true, credentials: true }));
+  const allowedOrigins = (process.env.CORS_ORIGIN || '')
+    .split(',')
+    .map((o) => o.trim())
+    .filter(Boolean);
+
+  app.use(
+    cors({
+      origin:
+        allowedOrigins.length > 0
+          ? (origin, callback) => {
+              if (!origin || allowedOrigins.includes(origin)) {
+                return callback(null, true);
+              }
+              return callback(new Error('Origin not allowed by CORS'));
+            }
+          : true,
+      credentials: true,
+    })
+  );
   app.use(express.json({ limit: '5mb' }));
   app.use(cookieParser());
 
@@ -75,6 +93,9 @@ export function createExpressApp(store) {
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
         return res.status(400).json({ error: 'Please enter a valid email address.' });
       }
+      if (trimmedName.length > 120 || trimmedEmail.length > 160 || trimmedSubject.length > 200 || trimmedMessage.length > 2000) {
+        return res.status(400).json({ error: 'One or more fields exceed the maximum allowed length.' });
+      }
 
       const saved = await store.createContactMessage({
         name: trimmedName,
@@ -127,10 +148,14 @@ export function createExpressApp(store) {
         role: 'admin',
       });
 
+      const secure = isHttpsRequest(req);
+      const requestedSameSite = String(process.env.COOKIE_SAMESITE || 'lax').trim().toLowerCase();
+      const sameSite = requestedSameSite === 'none' && secure ? 'none' : 'lax';
+
       res.cookie(ADMIN_COOKIE_NAME, token, {
         httpOnly: true,
-        sameSite: 'lax',
-        secure: isHttpsRequest(req),
+        sameSite,
+        secure,
         maxAge: 12 * 60 * 60 * 1000,
         path: '/',
       });
@@ -174,8 +199,11 @@ export function createExpressApp(store) {
     }
   });
 
-  app.post('/api/auth/admin/logout', (_req, res) => {
-    res.clearCookie(ADMIN_COOKIE_NAME, { path: '/' });
+  app.post('/api/auth/admin/logout', (req, res) => {
+    const secure = isHttpsRequest(req);
+    const requestedSameSite = String(process.env.COOKIE_SAMESITE || 'lax').trim().toLowerCase();
+    const sameSite = requestedSameSite === 'none' && secure ? 'none' : 'lax';
+    res.clearCookie(ADMIN_COOKIE_NAME, { path: '/', sameSite, secure });
     res.json({ ok: true });
   });
 
@@ -273,6 +301,10 @@ export function createExpressApp(store) {
   });
 
   app.use('/api/admin', adminRouter);
+
+  app.use('/api', (_req, res) => {
+    res.status(404).json({ error: 'API endpoint not found' });
+  });
 
   app.use((err, _req, res, _next) => {
     console.error('API Error:', err);

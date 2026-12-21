@@ -38,7 +38,7 @@ async function main() {
   const history = db.prepare('SELECT * FROM price_update_history ORDER BY id ASC').all();
   const messages = db.prepare('SELECT * FROM contact_messages ORDER BY id ASC').all();
 
-  const adminEmail = (process.env.ADMIN_EMAIL || 'admin@farm2price').trim().toLowerCase();
+  const adminEmail = (process.env.ADMIN_EMAIL || 'admin@farm2price.com').trim().toLowerCase();
 
   const ops = [];
   for (const p of prices) {
